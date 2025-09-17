@@ -72,7 +72,7 @@ function connectToServer() {
               rememberUpgrade: false,
           }
         : {
-              transports: ["websocket"],
+              transports: ["polling"]
           };
     console.log(isWindows);
     console.log(socketOptions);

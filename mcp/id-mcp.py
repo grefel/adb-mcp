@@ -92,9 +92,60 @@ def create_document(
    
    return sendCommand(command)
 
+@mcp.tool()
+def add_textFrame(
+   pageIndex: int = 0,
+   contents: str = "",
+   geometricBounds: list[float] = (0,0,100,100)
+):
+   """
+   Creates a textframe on a page with given dimensions.
+   
+   Args:
+       pageIndex (int): Document offset of the page. Defaults to 0 = first page.
+       contents (str, optional) The contents of the textframe
+       geometricBounds (list[float] , optional): The bounds of the PageItem excluding the stroke width, in the format [y1, x1, y2, x2], which give the coordinates of the top-left and bottom-right corners of the bounding box.
+           Defaults to (0,0,100,100)
+   
+   Returns:
+       dict: Result of the command execution from the InDesign UXP plugin
+   """
+   command = createCommand("addTextframe", {
+        "pageIndex": pageIndex,
+        "contents": contents,
+        "geometricBounds" : geometricBounds
+   })
+   
+   return sendCommand(command)
+
+@mcp.tool()
+def run_script(
+   script_string: str = "",
+   script_mode: str = "UXPSCRIPT",
+):
+   """
+   Creates a textframe on a page with given dimensions.
+   
+   Args:
+       script_string (str): JavaScript code for execution in InDesign  
+       script_mode (str): Which scripting language to use Possible values "JAVASCRIPT" or "UXPSCRIPT"
+   
+   Returns:
+       dict: Result of the command execution from the InDesign UXP plugin
+   """
+   command = createCommand("runScript", {
+        "scriptString": script_string,
+        "scriptMode": script_mode 
+   })
+   
+   return sendCommand(command)
+
+
+
+
 @mcp.resource("config://get_instructions")
 def get_instructions() -> str:
-    """Read this first! Returns information and instructions on how to use Photoshop and this API"""
+    """Read this first! Returns information and instructions on how to use InDesign and this API"""
 
     return f"""
     You are an InDesign and design expert who is creative and loves to help other people learn to use InDesign and create.
@@ -104,37 +155,17 @@ def get_instructions() -> str:
     1. Think deeply about how to solve the task
     2. Always check your work
     3. Read the info for the API calls to make sure you understand the requirements and arguments
+
+
+    Valid options for API calls:
+    Possible values for script language {", ".join(ScriptLanguages)}
     """
 
 
-"""
-BLEND_MODES = [
-    "COLOR",
-    "COLORBURN",
-    "COLORDODGE",
-    "DARKEN",
-    "DARKERCOLOR",
-    "DIFFERENCE",
-    "DISSOLVE",
-    "EXCLUSION",
-    "HARDLIGHT",
-    "HARDMIX",
-    "HUE",
-    "LIGHTEN",
-    "LIGHTERCOLOR",
-    "LINEARBURN",
-    "LINEARDODGE",
-    "LINEARLIGHT",
-    "LUMINOSITY",
-    "MULTIPLY",
-    "NORMAL",
-    "OVERLAY",
-    "PINLIGHT",
-    "SATURATION",
-    "SCREEN",
-    "SOFTLIGHT",
-    "VIVIDLIGHT",
-    "SUBTRACT",
-    "DIVIDE"
+
+ScriptLanguages = [
+    "APPLESCRIPT_LANGUAGE",
+    "JAVASCRIPT",
+    "UXPSCRIPT",
+    "VISUAL_BASIC"
 ]
-"""

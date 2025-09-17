@@ -23,7 +23,7 @@
 
 //const fs = require("uxp").storage.localFileSystem;
 //const openfs = require('fs')
-const {app, DocumentIntentOptions} = require("indesign");
+const { app, DocumentIntentOptions, ScriptLanguage, UndoModes } = require("indesign");
 
 
 const createDocument = async (command) => {
@@ -43,7 +43,7 @@ const createDocument = async (command) => {
 
     app.marginPreferences.columnCount = options.columns.count
     app.marginPreferences.columnGutter = `${options.columns.gutter}${unit}`
-    
+
 
     let documentPreferences = {
         pageWidth: `${options.pageWidth}${unit}`,
@@ -55,13 +55,68 @@ const createDocument = async (command) => {
 
     const showingWindow = true
     //Boolean showingWindow, DocumentPreset documentPreset, Object withProperties 
-    documents.add({showingWindow, documentPreferences})
+    documents.add({ showingWindow, documentPreferences })
 }
 
+const addTextframe = async (command) => {
+    console.log("addTextframe")
+
+    const options = command.options
+
+    let documentOffset = options.pageIndex;
+    let contents = options.contents;
+    let geometricBounds = options.geometricBounds;
+
+    const doc = app.activeDocument;
+    const page = doc.pages.item(documentOffset);
+
+    const tf = page.textFrames.add();
+    tf.geometricBounds = geometricBounds;
+    tf.contents = contents;
+
+    return "success"
+}
+
+const runScript = async (command) => {
+    console.log("runScript")
+
+    
+    
+    const options = command.options
+    
+    let scriptString = options.scriptString;
+    let scriptMode = ScriptLanguage.JAVASCRIPT;
+
+    switch (options.scriptMode) {
+        case "JAVASCRIPT":
+            scriptMode = ScriptLanguage.JAVASCRIPT
+            break;
+        case "UXPSCRIPT":
+            scriptMode = ScriptLanguage.UXPSCRIPT
+            break;    
+        case "APPLESCRIPT_LANGUAGE":
+            scriptMode = ScriptLanguage.APPLESCRIPT_LANGUAGE
+            break;    
+        case "VISUAL_BASIC":
+            scriptMode = ScriptLanguage.VISUAL_BASIC
+            break;    
+
+        default:
+            break;
+    }
+
+    console.log("runScript " + scriptString)
+    console.log("scriptMode " + scriptMode)
+
+
+    app.doScript(scriptString, ScriptLanguage.JAVASCRIPT, [], UndoModes.ENTIRE_SCRIPT, "MCP Script");
+
+    return "success"
+}
 
 const getUnitForIntent = (intent) => {
 
-    if(intent && intent.toString() === DocumentIntentOptions.WEB_INTENT.toString()) {
+    if (intent && intent.toString() === DocumentIntentOptions.WEB_INTENT.toString()) {
         return "px"
     }
 
@@ -76,14 +131,16 @@ const parseAndRouteCommand = async (command) => {
     if (typeof f !== "function") {
         throw new Error(`Unknown Command: ${action}`);
     }
-    
+
     console.log(f.name)
     return f(command);
 };
 
 
 const commandHandlers = {
-    createDocument
+    createDocument,
+    addTextframe,
+    runScript
 };
 
 
@@ -93,22 +150,22 @@ const getActiveDocumentSettings = (command) => {
 
     const d = document.documentPreferences
     const documentPreferences = {
-        pageWidth:d.pageWidth,
-        pageHeight:d.pageHeight,
-        pagesPerDocument:d.pagesPerDocument,
-        facingPages:d.facingPages,
-        measurementUnit:getUnitForIntent(d.intent)
+        pageWidth: d.pageWidth,
+        pageHeight: d.pageHeight,
+        pagesPerDocument: d.pagesPerDocument,
+        facingPages: d.facingPages,
+        measurementUnit: getUnitForIntent(d.intent)
     }
 
     const marginPreferences = {
-        top:document.marginPreferences.top,
-        bottom:document.marginPreferences.bottom,
-        left:document.marginPreferences.left,
-        right:document.marginPreferences.right,
-        columnCount : document.marginPreferences.columnCount,
-        columnGutter : document.marginPreferences.columnGutter
+        top: document.marginPreferences.top,
+        bottom: document.marginPreferences.bottom,
+        left: document.marginPreferences.left,
+        right: document.marginPreferences.right,
+        columnCount: document.marginPreferences.columnCount,
+        columnGutter: document.marginPreferences.columnGutter
     }
-    return {documentPreferences, marginPreferences}
+    return { documentPreferences, marginPreferences }
 }
 
 const checkRequiresActiveDocument = async (command) => {
